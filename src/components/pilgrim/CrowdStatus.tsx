@@ -1,316 +1,57 @@
-// // Live Crowd Status Component
-// import React, { useState, useEffect } from 'react';
-// import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-// import { Badge } from '@/components/ui/badge';
-// import { Button } from '@/components/ui/button';
-// import { Progress } from '@/components/ui/progress';
-// import { api, CrowdStatus as CrowdStatusType } from '@/lib/api';
-// import { Users, Clock, MapPin, RefreshCw, TrendingUp, TrendingDown } from 'lucide-react';
-
-// const CrowdStatus: React.FC = () => {
-//   const [crowdData, setCrowdData] = useState<CrowdStatusType | null>(null);
-//   const [isLoading, setIsLoading] = useState(true);
-//   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
-
-//   const fetchCrowdStatus = async () => {
-//     setIsLoading(true);
-//     try {
-//       const data = await api.getCrowdStatus();
-//       setCrowdData(data);
-//       setLastUpdated(new Date());
-//     } catch (error) {
-//       console.error('Failed to fetch crowd status:', error);
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchCrowdStatus();
-    
-//     // Auto-refresh every 30 seconds
-//     const interval = setInterval(fetchCrowdStatus, 30000);
-//     return () => clearInterval(interval);
-//   }, []);
-
-//   const getStatusColor = (level: 'low' | 'medium' | 'high') => {
-//     switch (level) {
-//       case 'low':
-//         return 'bg-success text-success-foreground';
-//       case 'medium':
-//         return 'bg-warning text-warning-foreground';
-//       case 'high':
-//         return 'bg-destructive text-destructive-foreground';
-//     }
-//   };
-
-//   const getProgressValue = (count: number) => {
-//     // Assuming max capacity of 100 for visualization
-//     return Math.min((count / 100) * 100, 100);
-//   };
-
-//   const areas = [
-//     { key: 'gate1', name: 'Gate 1 - Main Entrance', icon: MapPin },
-//     { key: 'gate2', name: 'Gate 2 - Side Entrance', icon: MapPin },
-//     { key: 'hall', name: 'Main Hall', icon: Users },
-//     { key: 'sanctum', name: 'Inner Sanctum', icon: Users },
-//   ];
-
-//   if (isLoading && !crowdData) {
-//     return (
-//       <div className="max-w-4xl mx-auto">
-//         <Card className="temple-card">
-//           <CardContent className="text-center py-12">
-//             <RefreshCw className="w-8 h-8 mx-auto animate-spin text-primary mb-4" />
-//             <p className="text-muted-foreground">Loading live crowd data...</p>
-//           </CardContent>
-//         </Card>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="max-w-4xl mx-auto space-y-6">
-//       <Card className="temple-card">
-//         <CardHeader>
-//           <div className="flex items-center justify-between">
-//             <div>
-//               <CardTitle className="temple-heading flex items-center gap-2">
-//                 <Users className="w-6 h-6" />
-//                 Live Crowd Status
-//               </CardTitle>
-//               <CardDescription>
-//                 Real-time temple occupancy and wait times
-//               </CardDescription>
-//             </div>
-//             <div className="flex items-center gap-4">
-//               <div className="text-right">
-//                 <p className="text-sm text-muted-foreground">Last updated</p>
-//                 <p className="text-sm font-medium">{lastUpdated.toLocaleTimeString()}</p>
-//               </div>
-//               <Button 
-//                 variant="outline" 
-//                 size="sm"
-//                 onClick={fetchCrowdStatus}
-//                 disabled={isLoading}
-//               >
-//                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-//               </Button>
-//             </div>
-//           </div>
-//         </CardHeader>
-//       </Card>
-
-//       {crowdData && (
-//         <>
-//           {/* Overall Status */}
-//           <Card className="temple-card">
-//             <CardContent className="p-6">
-//               <div className="flex items-center justify-between">
-//                 <div>
-//                   <h3 className="text-lg font-semibold mb-2">Overall Temple Status</h3>
-//                   <p className="text-muted-foreground">Current crowd density level</p>
-//                 </div>
-//                 <Badge className={`${getStatusColor(crowdData.overall)} text-lg px-4 py-2`}>
-//                   {crowdData.overall.toUpperCase()}
-//                 </Badge>
-//               </div>
-//             </CardContent>
-//           </Card>
-
-//           {/* Area-wise Status */}
-//           <div className="grid md:grid-cols-2 gap-6">
-//             {areas.map((area) => {
-//               const areaData = crowdData[area.key as keyof CrowdStatusType] as any;
-//               const Icon = area.icon;
-              
-//               return (
-//                 <Card key={area.key} className="temple-card">
-//                   <CardContent className="p-6">
-//                     <div className="flex items-start justify-between mb-4">
-//                       <div className="flex items-center gap-3">
-//                         <div className="w-10 h-10 temple-gradient rounded-lg flex items-center justify-center">
-//                           <Icon className="w-5 h-5 text-primary-foreground" />
-//                         </div>
-//                         <div>
-//                           <h3 className="font-semibold">{area.name}</h3>
-//                           <p className="text-sm text-muted-foreground">
-//                             {areaData.count} people present
-//                           </p>
-//                         </div>
-//                       </div>
-//                       <Badge className={getStatusColor(areaData.level)}>
-//                         {areaData.level}
-//                       </Badge>
-//                     </div>
-                    
-//                     <div className="space-y-3">
-//                       <div>
-//                         <div className="flex justify-between text-sm mb-1">
-//                           <span>Occupancy</span>
-//                           <span>{areaData.count}/100</span>
-//                         </div>
-//                         <Progress 
-//                           value={getProgressValue(areaData.count)} 
-//                           className="h-2"
-//                         />
-//                       </div>
-                      
-//                       <div className="flex items-center justify-between pt-2 border-t border-border">
-//                         <div className="flex items-center gap-2">
-//                           <Clock className="w-4 h-4 text-muted-foreground" />
-//                           <span className="text-sm font-medium">Wait Time</span>
-//                         </div>
-//                         <div className="flex items-center gap-1">
-//                           <span className="text-lg font-bold text-primary">
-//                             {areaData.waitTime}
-//                           </span>
-//                           <span className="text-sm text-muted-foreground">mins</span>
-//                           {areaData.waitTime < 15 ? (
-//                             <TrendingDown className="w-4 h-4 text-success ml-1" />
-//                           ) : (
-//                             <TrendingUp className="w-4 h-4 text-warning ml-1" />
-//                           )}
-//                         </div>
-//                       </div>
-//                     </div>
-//                   </CardContent>
-//                 </Card>
-//               );
-//             })}
-//           </div>
-
-//           {/* Recommendations */}
-//           <Card className="temple-card">
-//             <CardContent className="p-6">
-//               <h3 className="font-semibold mb-4 flex items-center gap-2">
-//                 <TrendingUp className="w-5 h-5 text-primary" />
-//                 Smart Recommendations
-//               </h3>
-//               <div className="grid gap-3">
-//                 {crowdData.gate2.waitTime < crowdData.gate1.waitTime && (
-//                   <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-//                     <p className="text-sm font-medium text-success-foreground">
-//                       💡 Gate 2 has shorter wait times ({crowdData.gate2.waitTime} mins vs {crowdData.gate1.waitTime} mins)
-//                     </p>
-//                   </div>
-//                 )}
-//                 {crowdData.overall === 'high' && (
-//                   <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
-//                     <p className="text-sm font-medium text-warning-foreground">
-//                       ⏰ Consider visiting during early morning or late evening for better experience
-//                     </p>
-//                   </div>
-//                 )}
-//                 {crowdData.sanctum.level === 'low' && (
-//                   <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-//                     <p className="text-sm font-medium text-primary">
-//                       🙏 Perfect time for peaceful darshan at the Inner Sanctum
-//                     </p>
-//                   </div>
-//                 )}
-//               </div>
-//             </CardContent>
-//           </Card>
-//         </>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default CrowdStatus;
-
-
-// Live Crowd Status Component with Prediction Integration
+// Live Crowd Status Component
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { api, CrowdStatus as CrowdStatusType } from '@/lib/api';
-import { predictionApi, PredictionData, ForecastData, TrendData } from '@/lib/predictionApi';
-import { Users, Clock, MapPin, RefreshCw, TrendingUp, TrendingDown, BarChart3, Calendar, Brain } from 'lucide-react';
+import { Users, Clock, MapPin, RefreshCw, TrendingUp, TrendingDown, Camera, Wifi, WifiOff, Eye, EyeOff } from 'lucide-react';
 
 const CrowdStatus: React.FC = () => {
   const [crowdData, setCrowdData] = useState<CrowdStatusType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
-  
-  // Prediction data states
-  const [predictionData, setPredictionData] = useState<PredictionData | null>(null);
-  const [forecastData, setForecastData] = useState<ForecastData | null>(null);
-  const [trendData, setTrendData] = useState<TrendData | null>(null);
-  const [isPredictionLoading, setIsPredictionLoading] = useState(false);
-  const [predictionError, setPredictionError] = useState<string | null>(null);
-  const [isApiAvailable, setIsApiAvailable] = useState(false);
+  const [isLiveConnected, setIsLiveConnected] = useState(false);
+  const [heatmaps, setHeatmaps] = useState<{[key: string]: string}>({});
+  const [showHeatmaps, setShowHeatmaps] = useState(false);
+  const [isLoadingHeatmaps, setIsLoadingHeatmaps] = useState(false);
 
   const fetchCrowdStatus = async () => {
     setIsLoading(true);
     try {
-      const data = await api.getCrowdStatus();
-      const defaultData: CrowdStatusType = {
-        overall: 'low',
-        gate1: { count: 0, level: 'low', waitTime: 0 },
-        gate2: { count: 0, level: 'low', waitTime: 0 },
-        hall: { count: 0, level: 'low', waitTime: 0 },
-        sanctum: { count: 0, level: 'low', waitTime: 0 },
-        lastUpdated: new Date().toISOString(), // ✅ include lastUpdated
-      };
-      setCrowdData(data || defaultData);
+      const data = await api.getLiveCrowdStatus();
+      setCrowdData(data);
       setLastUpdated(new Date());
+      setIsLiveConnected(true);
     } catch (error) {
-      console.error('Failed to fetch crowd status:', error);
+      console.error('Failed to fetch live crowd status:', error);
+      setIsLiveConnected(false);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const fetchPredictionData = async () => {
-    setIsPredictionLoading(true);
-    setPredictionError(null);
-    
+  const fetchHeatmaps = async () => {
+    setIsLoadingHeatmaps(true);
     try {
-      // Check if API is available
-      const available = await predictionApi.isApiAvailable();
-      setIsApiAvailable(available);
-      
-      if (!available) {
-        setPredictionError('Prediction API is not available');
-        return;
-      }
-
-      // Fetch all prediction data in parallel
-      const [currentPrediction, forecast, trends] = await Promise.all([
-        predictionApi.getCurrentPrediction(),
-        predictionApi.getForecast(7),
-        predictionApi.getTrends()
-      ]);
-
-      setPredictionData(currentPrediction);
-      setForecastData(forecast);
-      setTrendData(trends);
+      const heatmapData = await api.getAllHeatmaps();
+      setHeatmaps(heatmapData);
     } catch (error) {
-      console.error('Failed to fetch prediction data:', error);
-      setPredictionError(error instanceof Error ? error.message : 'Failed to fetch prediction data');
+      console.error('Failed to fetch heatmaps:', error);
     } finally {
-      setIsPredictionLoading(false);
+      setIsLoadingHeatmaps(false);
     }
   };
 
   useEffect(() => {
     fetchCrowdStatus();
-    fetchPredictionData();
     
-    const interval = setInterval(fetchCrowdStatus, 30000);
-    const predictionInterval = setInterval(fetchPredictionData, 300000); // Refresh predictions every 5 minutes
-    
-    return () => {
-      clearInterval(interval);
-      clearInterval(predictionInterval);
-    };
+    // Auto-refresh every 5 seconds for live data
+    const interval = setInterval(fetchCrowdStatus, 5000);
+    return () => clearInterval(interval);
   }, []);
 
-  const getStatusColor = (level: 'low' | 'medium' | 'high' | string) => {
+  const getStatusColor = (level: 'low' | 'medium' | 'high') => {
     switch (level) {
       case 'low':
         return 'bg-success text-success-foreground';
@@ -318,21 +59,19 @@ const CrowdStatus: React.FC = () => {
         return 'bg-warning text-warning-foreground';
       case 'high':
         return 'bg-destructive text-destructive-foreground';
-      default:
-        return 'bg-muted text-muted-foreground';
     }
   };
 
-  const getProgressValue = (count?: number) => {
-    if (!count || count <= 0) return 0;
+  const getProgressValue = (count: number) => {
+    // Assuming max capacity of 100 for visualization
     return Math.min((count / 100) * 100, 100);
   };
 
   const areas = [
-    { key: 'gate1', name: 'Gate 1 - Main Entrance', icon: MapPin },
-    { key: 'gate2', name: 'Gate 2 - Side Entrance', icon: MapPin },
-    { key: 'hall', name: 'Main Hall', icon: Users },
-    { key: 'sanctum', name: 'Inner Sanctum', icon: Users },
+    { key: 'main_gate', name: 'Main Gate - CCTV', icon: Camera },
+    { key: 'rear_gate', name: 'Rear Gate - CCTV', icon: Camera },
+    { key: 'hall', name: 'Main Hall - CCTV', icon: Camera },
+    { key: 'entrance', name: 'Entrance - CCTV', icon: Camera },
   ];
 
   if (isLoading && !crowdData) {
@@ -341,7 +80,7 @@ const CrowdStatus: React.FC = () => {
         <Card className="temple-card">
           <CardContent className="text-center py-12">
             <RefreshCw className="w-8 h-8 mx-auto animate-spin text-primary mb-4" />
-            <p className="text-muted-foreground">Loading live crowd data...</p>
+            <p className="text-muted-foreground">Loading live crowd data from CCTV...</p>
           </CardContent>
         </Card>
       </div>
@@ -357,9 +96,14 @@ const CrowdStatus: React.FC = () => {
               <CardTitle className="temple-heading flex items-center gap-2">
                 <Users className="w-6 h-6" />
                 Live Crowd Status
+                {isLiveConnected ? (
+                  <Wifi className="w-4 h-4 text-green-500" />
+                ) : (
+                  <WifiOff className="w-4 h-4 text-red-500" />
+                )}
               </CardTitle>
               <CardDescription>
-                Real-time temple occupancy and wait times
+                Real-time temple occupancy from CCTV cameras
               </CardDescription>
             </div>
             <div className="flex items-center gap-4">
@@ -367,14 +111,28 @@ const CrowdStatus: React.FC = () => {
                 <p className="text-sm text-muted-foreground">Last updated</p>
                 <p className="text-sm font-medium">{lastUpdated.toLocaleTimeString()}</p>
               </div>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={fetchCrowdStatus}
-                disabled={isLoading}
-              >
-                <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    setShowHeatmaps(!showHeatmaps);
+                    if (!showHeatmaps) fetchHeatmaps();
+                  }}
+                  disabled={isLoadingHeatmaps}
+                >
+                  {showHeatmaps ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showHeatmaps ? 'Hide Heatmaps' : 'Show Heatmaps'}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={fetchCrowdStatus}
+                  disabled={isLoading}
+                >
+                  <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+                </Button>
+              </div>
             </div>
           </div>
         </CardHeader>
@@ -388,10 +146,10 @@ const CrowdStatus: React.FC = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-lg font-semibold mb-2">Overall Temple Status</h3>
-                  <p className="text-muted-foreground">Current crowd density level</p>
+                  <p className="text-muted-foreground">Current crowd density level from CCTV</p>
                 </div>
                 <Badge className={`${getStatusColor(crowdData.overall)} text-lg px-4 py-2`}>
-                  {crowdData.overall?.toUpperCase() || 'N/A'}
+                  {crowdData.overall.toUpperCase()}
                 </Badge>
               </div>
             </CardContent>
@@ -400,7 +158,7 @@ const CrowdStatus: React.FC = () => {
           {/* Area-wise Status */}
           <div className="grid md:grid-cols-2 gap-6">
             {areas.map((area) => {
-              const areaData = (crowdData[area.key as keyof CrowdStatusType] as any) || {};
+              const areaData = crowdData[area.key as keyof CrowdStatusType] as any;
               const Icon = area.icon;
               
               return (
@@ -414,12 +172,12 @@ const CrowdStatus: React.FC = () => {
                         <div>
                           <h3 className="font-semibold">{area.name}</h3>
                           <p className="text-sm text-muted-foreground">
-                            {areaData.count || 0} people present
+                            {areaData.count} people detected
                           </p>
                         </div>
                       </div>
                       <Badge className={getStatusColor(areaData.level)}>
-                        {areaData.level || 'N/A'}
+                        {areaData.level}
                       </Badge>
                     </div>
                     
@@ -427,30 +185,22 @@ const CrowdStatus: React.FC = () => {
                       <div>
                         <div className="flex justify-between text-sm mb-1">
                           <span>Occupancy</span>
-                          <span>{areaData.count || 0}/100</span>
+                          <span>{areaData.count}/100</span>
                         </div>
                         <Progress 
                           value={getProgressValue(areaData.count)} 
-                          className={`h-2 ${areaData.count && areaData.count > 0 ? '' : 'bg-gray-200'}`}
+                          className="h-2"
                         />
                       </div>
                       
-                      <div className="flex items-center justify-between pt-2 border-t border-border">
+                      <div className="flex items-center justify-between text-sm">
                         <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-muted-foreground" />
-                          <span className="text-sm font-medium">Wait Time</span>
+                          <Clock className="w-4 h-4" />
+                          <span>Wait time</span>
                         </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-lg font-bold text-primary">
-                            {areaData.waitTime || 0}
-                          </span>
-                          <span className="text-sm text-muted-foreground">mins</span>
-                          {(areaData.waitTime || 0) < 15 ? (
-                            <TrendingDown className="w-4 h-4 text-success ml-1" />
-                          ) : (
-                            <TrendingUp className="w-4 h-4 text-warning ml-1" />
-                          )}
-                        </div>
+                        <span className="font-medium">
+                          {areaData.wait_time} minutes
+                        </span>
                       </div>
                     </div>
                   </CardContent>
@@ -459,211 +209,83 @@ const CrowdStatus: React.FC = () => {
             })}
           </div>
 
-          {/* AI Predictions Section */}
-          {isApiAvailable && (
-            <>
-              {/* Current Prediction */}
-              {predictionData && (
-                <Card className="temple-card">
-                  <CardHeader>
-                    <CardTitle className="temple-heading flex items-center gap-2">
-                      <Brain className="w-6 h-6" />
-                      AI-Powered Crowd Prediction
-                    </CardTitle>
-                    <CardDescription>
-                      Machine learning predictions based on 3 years of historical data
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="grid md:grid-cols-3 gap-6">
-                      <div className="text-center">
-                        <div className="text-3xl font-bold text-primary mb-2">
-                          {predictionData.predicted_tourists.toLocaleString()}
-                        </div>
-                        <div className="text-sm text-muted-foreground mb-2">Expected Tourists Today</div>
-                        <Badge className={getStatusColor(predictionData.crowd_level)}>
-                          {predictionData.crowd_level.toUpperCase()}
-                        </Badge>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-lg font-semibold text-muted-foreground mb-1">Confidence Range</div>
-                        <div className="text-sm">
-                          {predictionData.lower_bound.toLocaleString()} - {predictionData.upper_bound.toLocaleString()}
-                        </div>
-                        <div className="text-xs text-muted-foreground mt-1">
-                          Confidence: {predictionData.confidence || 'medium'}
-                        </div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-lg font-semibold text-muted-foreground mb-1">Prediction Date</div>
-                        <div className="text-sm">
-                          {new Date(predictionData.date).toLocaleDateString()}
-                        </div>
-                        <div className="text-xs text-muted-foreground mt-1">
-                          Generated by Prophet AI
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* 7-Day Forecast */}
-              {forecastData && (
-                <Card className="temple-card">
-                  <CardHeader>
-                    <CardTitle className="temple-heading flex items-center gap-2">
-                      <Calendar className="w-6 h-6" />
-                      7-Day Forecast
-                    </CardTitle>
-                    <CardDescription>
-                      Predicted tourist footfall for the next week
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="grid gap-4">
-                      {forecastData.forecast.map((day, index) => (
-                        <div key={index} className="flex items-center justify-between p-4 rounded-lg border">
-                          <div className="flex items-center gap-4">
-                            <div className="text-sm font-medium">
-                              {new Date(day.date).toLocaleDateString('en-US', { 
-                                weekday: 'short', 
-                                month: 'short', 
-                                day: 'numeric' 
-                              })}
-                            </div>
-                            <div className="text-lg font-semibold">
-                              {day.predicted_tourists.toLocaleString()}
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              ({day.lower_bound.toLocaleString()} - {day.upper_bound.toLocaleString()})
-                            </div>
-                          </div>
-                          <Badge className={getStatusColor(day.crowd_level)}>
-                            {day.crowd_level}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Trend Analysis */}
-              {trendData && (
-                <Card className="temple-card">
-                  <CardHeader>
-                    <CardTitle className="temple-heading flex items-center gap-2">
-                      <BarChart3 className="w-6 h-6" />
-                      Trend Analysis
-                    </CardTitle>
-                    <CardDescription>
-                      Historical patterns and trend insights
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="p-6">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      <div>
-                        <h4 className="font-semibold mb-3">Recent Trend</h4>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-2xl font-bold">
-                            {trendData.trend_direction === 'increasing' ? '↗️' : '↘️'}
-                          </span>
-                          <span className="text-lg font-semibold capitalize">
-                            {trendData.trend_direction}
-                          </span>
-                          <span className="text-sm text-muted-foreground">
-                            by {trendData.trend_percentage}%
-                          </span>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          Recent average: {trendData.recent_average.toLocaleString()} tourists
-                        </div>
-                      </div>
-                      <div>
-                        <h4 className="font-semibold mb-3">Weekly Pattern</h4>
-                        <div className="space-y-2">
-                          {trendData.weekly_averages.map((avg, index) => (
-                            <div key={index} className="flex justify-between text-sm">
-                              <span>Week {index + 1}:</span>
-                              <span className="font-medium">{Math.round(avg).toLocaleString()}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </>
-          )}
-
-          {/* Prediction Error State */}
-          {predictionError && (
+          {/* Heatmap Visualization */}
+          {showHeatmaps && (
             <Card className="temple-card">
-              <CardContent className="p-6">
-                <div className="text-center text-muted-foreground">
-                  <Brain className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">Prediction data unavailable</p>
-                  <p className="text-xs mt-1">{predictionError}</p>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={fetchPredictionData}
-                    className="mt-3"
-                    disabled={isPredictionLoading}
-                  >
-                    <RefreshCw className={`w-4 h-4 mr-2 ${isPredictionLoading ? 'animate-spin' : ''}`} />
-                    Retry
-                  </Button>
-                </div>
+              <CardHeader>
+                <CardTitle className="temple-heading flex items-center gap-2">
+                  <Camera className="w-6 h-6" />
+                  Crowd Density Heatmaps
+                </CardTitle>
+                <CardDescription>
+                  Real-time heatmap visualization showing crowd density patterns
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {isLoadingHeatmaps ? (
+                  <div className="text-center py-8">
+                    <RefreshCw className="w-8 h-8 mx-auto animate-spin text-primary mb-4" />
+                    <p className="text-muted-foreground">Generating heatmaps...</p>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {areas.map((area) => {
+                      const heatmapImage = heatmaps[area.key];
+                      return (
+                        <div key={area.key} className="space-y-3">
+                          <h3 className="font-semibold flex items-center gap-2">
+                            <Camera className="w-4 h-4" />
+                            {area.name}
+                          </h3>
+                          {heatmapImage ? (
+                            <div className="relative">
+                              <img 
+                                src={heatmapImage} 
+                                alt={`Heatmap for ${area.name}`}
+                                className="w-full h-48 object-cover rounded-lg border"
+                              />
+                              <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                                Live Heatmap
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="w-full h-48 bg-muted rounded-lg flex items-center justify-center">
+                              <p className="text-muted-foreground">Heatmap not available</p>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
 
-          {/* Recommendations */}
+          {/* Live Status Indicator */}
           <Card className="temple-card">
             <CardContent className="p-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                Smart Recommendations
-              </h3>
-              <div className="grid gap-3">
-                {crowdData.gate2?.waitTime < crowdData.gate1?.waitTime && (
-                  <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-                    <p className="text-sm font-medium text-success-foreground">
-                      💡 Gate 2 has shorter wait times ({crowdData.gate2?.waitTime || 0} mins vs {crowdData.gate1?.waitTime || 0} mins)
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`w-3 h-3 rounded-full ${isLiveConnected ? 'bg-green-500' : 'bg-red-500'}`} />
+                  <div>
+                    <h3 className="font-semibold">
+                      {isLiveConnected ? 'Live CCTV Feed Active' : 'CCTV Feed Disconnected'}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {isLiveConnected 
+                        ? 'Real-time crowd detection from video streams' 
+                        : 'Unable to connect to crowd detection API'
+                      }
                     </p>
                   </div>
-                )}
-                {crowdData.overall === 'high' && (
-                  <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
-                    <p className="text-sm font-medium text-warning-foreground">
-                      ⏰ Consider visiting during early morning or late evening for better experience
-                    </p>
-                  </div>
-                )}
-                {crowdData.sanctum?.level === 'low' && (
-                  <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-                    <p className="text-sm font-medium text-primary">
-                      🙏 Perfect time for peaceful darshan at the Inner Sanctum
-                    </p>
-                  </div>
-                )}
-                {predictionData && predictionData.crowd_level === 'high' && (
-                  <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
-                    <p className="text-sm font-medium text-warning-foreground">
-                      🤖 AI predicts high crowd today ({predictionData.predicted_tourists.toLocaleString()} expected) - consider visiting tomorrow
-                    </p>
-                  </div>
-                )}
-                {predictionData && predictionData.crowd_level === 'low' && (
-                  <div className="p-3 rounded-lg bg-success/10 border border-success/20">
-                    <p className="text-sm font-medium text-success-foreground">
-                      🤖 AI predicts low crowd today ({predictionData.predicted_tourists.toLocaleString()} expected) - perfect time to visit!
-                    </p>
-                  </div>
-                )}
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-muted-foreground">Detection Status</p>
+                  <Badge variant={isLiveConnected ? 'default' : 'destructive'}>
+                    {isLiveConnected ? 'ACTIVE' : 'OFFLINE'}
+                  </Badge>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -674,4 +296,3 @@ const CrowdStatus: React.FC = () => {
 };
 
 export default CrowdStatus;
-

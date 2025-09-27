@@ -18,28 +18,32 @@
 // }
 
 export interface CrowdStatus {
-  gate1: {
+  main_gate: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    waitTime: number;
+    wait_time: number;
+    last_updated: string;
   };
-  gate2: {
+  rear_gate: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    waitTime: number;
+    wait_time: number;
+    last_updated: string;
   };
   hall: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    waitTime: number;
+    wait_time: number;
+    last_updated: string;
   };
-  sanctum: {
+  entrance: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    waitTime: number;
+    wait_time: number;
+    last_updated: string;
   };
   overall: 'low' | 'medium' | 'high';
-  lastUpdated: string;
+  last_updated: string;
 }
 
 // export interface TokenStats {
@@ -276,5 +280,74 @@ export const api = {
     });
     if (!response.ok) throw new Error('Failed to fetch alerts');
     return response.json();
+  },
+
+  // Live Crowd Status API
+  async getLiveCrowdStatus(): Promise<CrowdStatus> {
+    try {
+      const response = await fetch('http://localhost:5001/api/crowd-status');
+      if (!response.ok) throw new Error('Failed to fetch live crowd status');
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error('Error fetching live crowd status:', error);
+      // Return mock data if API is not available
+      return {
+        main_gate: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
+        rear_gate: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
+        hall: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
+        entrance: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
+        overall: 'low',
+        last_updated: new Date().toISOString()
+      };
+    }
+  },
+
+  async getLocationStatus(location: string) {
+    try {
+      const response = await fetch(`http://localhost:5001/api/crowd-status/${location}`);
+      if (!response.ok) throw new Error(`Failed to fetch ${location} status`);
+      const data = await response.json();
+      return data.data;
+    } catch (error) {
+      console.error(`Error fetching ${location} status:`, error);
+      return { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() };
+    }
+  },
+
+  async checkCrowdAPIHealth() {
+    try {
+      const response = await fetch('http://localhost:5001/api/health');
+      if (!response.ok) return false;
+      const data = await response.json();
+      return data.detection_running;
+    } catch (error) {
+      return false;
+    }
+  },
+
+  // Heatmap API
+  async getHeatmap(location: string) {
+    try {
+      const response = await fetch(`http://localhost:5001/api/heatmap/${location}`);
+      if (!response.ok) throw new Error(`Failed to fetch heatmap for ${location}`);
+      const data = await response.json();
+      return data.image;
+    } catch (error) {
+      console.error(`Error fetching heatmap for ${location}:`, error);
+      return null;
+    }
+  },
+
+  async getAllHeatmaps() {
+    try {
+      const response = await fetch('http://localhost:5001/api/heatmap/all');
+      if (!response.ok) throw new Error('Failed to fetch heatmaps');
+      const data = await response.json();
+      return data.heatmaps;
+    } catch (error) {
+      console.error('Error fetching heatmaps:', error);
+      return {};
+    }
   },
 };

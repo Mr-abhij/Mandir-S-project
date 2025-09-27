@@ -1,0 +1,8 @@
+opencv-python
+ultralytics
+numpy
+flask
+flask-cors
+Pillow
+torch
+torchvision
