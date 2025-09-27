@@ -17,30 +17,30 @@
 //   createdAt: string;
 // }
 
-// export interface CrowdStatus {
-//   gate1: {
-//     count: number;
-//     level: 'low' | 'medium' | 'high';
-//     waitTime: number;
-//   };
-//   gate2: {
-//     count: number;
-//     level: 'low' | 'medium' | 'high';
-//     waitTime: number;
-//   };
-//   hall: {
-//     count: number;
-//     level: 'low' | 'medium' | 'high';
-//     waitTime: number;
-//   };
-//   sanctum: {
-//     count: number;
-//     level: 'low' | 'medium' | 'high';
-//     waitTime: number;
-//   };
-//   overall: 'low' | 'medium' | 'high';
-//   lastUpdated: string;
-// }
+export interface CrowdStatus {
+  gate1: {
+    count: number;
+    level: 'low' | 'medium' | 'high';
+    waitTime: number;
+  };
+  gate2: {
+    count: number;
+    level: 'low' | 'medium' | 'high';
+    waitTime: number;
+  };
+  hall: {
+    count: number;
+    level: 'low' | 'medium' | 'high';
+    waitTime: number;
+  };
+  sanctum: {
+    count: number;
+    level: 'low' | 'medium' | 'high';
+    waitTime: number;
+  };
+  overall: 'low' | 'medium' | 'high';
+  lastUpdated: string;
+}
 
 // export interface TokenStats {
 //   totalBooked: number;
@@ -50,11 +50,11 @@
 //   upcoming: number;
 // }
 
-// export interface ForecastData {
-//   time: string;
-//   predicted: number;
-//   current: number;
-// }
+export interface ForecastData {
+  time: string;
+  predicted: number;
+  current: number;
+}
 
 // // Mock data
 // const mockTokens: Token[] = [

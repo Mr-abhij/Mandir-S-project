@@ -221,19 +221,28 @@
 // export default CrowdStatus;
 
 
-// Live Crowd Status Component
+// Live Crowd Status Component with Prediction Integration
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { api, CrowdStatus as CrowdStatusType } from '@/lib/api';
-import { Users, Clock, MapPin, RefreshCw, TrendingUp, TrendingDown } from 'lucide-react';
+import { predictionApi, PredictionData, ForecastData, TrendData } from '@/lib/predictionApi';
+import { Users, Clock, MapPin, RefreshCw, TrendingUp, TrendingDown, BarChart3, Calendar, Brain } from 'lucide-react';
 
 const CrowdStatus: React.FC = () => {
   const [crowdData, setCrowdData] = useState<CrowdStatusType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  
+  // Prediction data states
+  const [predictionData, setPredictionData] = useState<PredictionData | null>(null);
+  const [forecastData, setForecastData] = useState<ForecastData | null>(null);
+  const [trendData, setTrendData] = useState<TrendData | null>(null);
+  const [isPredictionLoading, setIsPredictionLoading] = useState(false);
+  const [predictionError, setPredictionError] = useState<string | null>(null);
+  const [isApiAvailable, setIsApiAvailable] = useState(false);
 
   const fetchCrowdStatus = async () => {
     setIsLoading(true);
@@ -256,10 +265,49 @@ const CrowdStatus: React.FC = () => {
     }
   };
 
+  const fetchPredictionData = async () => {
+    setIsPredictionLoading(true);
+    setPredictionError(null);
+    
+    try {
+      // Check if API is available
+      const available = await predictionApi.isApiAvailable();
+      setIsApiAvailable(available);
+      
+      if (!available) {
+        setPredictionError('Prediction API is not available');
+        return;
+      }
+
+      // Fetch all prediction data in parallel
+      const [currentPrediction, forecast, trends] = await Promise.all([
+        predictionApi.getCurrentPrediction(),
+        predictionApi.getForecast(7),
+        predictionApi.getTrends()
+      ]);
+
+      setPredictionData(currentPrediction);
+      setForecastData(forecast);
+      setTrendData(trends);
+    } catch (error) {
+      console.error('Failed to fetch prediction data:', error);
+      setPredictionError(error instanceof Error ? error.message : 'Failed to fetch prediction data');
+    } finally {
+      setIsPredictionLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchCrowdStatus();
+    fetchPredictionData();
+    
     const interval = setInterval(fetchCrowdStatus, 30000);
-    return () => clearInterval(interval);
+    const predictionInterval = setInterval(fetchPredictionData, 300000); // Refresh predictions every 5 minutes
+    
+    return () => {
+      clearInterval(interval);
+      clearInterval(predictionInterval);
+    };
   }, []);
 
   const getStatusColor = (level: 'low' | 'medium' | 'high' | string) => {
@@ -411,6 +459,168 @@ const CrowdStatus: React.FC = () => {
             })}
           </div>
 
+          {/* AI Predictions Section */}
+          {isApiAvailable && (
+            <>
+              {/* Current Prediction */}
+              {predictionData && (
+                <Card className="temple-card">
+                  <CardHeader>
+                    <CardTitle className="temple-heading flex items-center gap-2">
+                      <Brain className="w-6 h-6" />
+                      AI-Powered Crowd Prediction
+                    </CardTitle>
+                    <CardDescription>
+                      Machine learning predictions based on 3 years of historical data
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="grid md:grid-cols-3 gap-6">
+                      <div className="text-center">
+                        <div className="text-3xl font-bold text-primary mb-2">
+                          {predictionData.predicted_tourists.toLocaleString()}
+                        </div>
+                        <div className="text-sm text-muted-foreground mb-2">Expected Tourists Today</div>
+                        <Badge className={getStatusColor(predictionData.crowd_level)}>
+                          {predictionData.crowd_level.toUpperCase()}
+                        </Badge>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-semibold text-muted-foreground mb-1">Confidence Range</div>
+                        <div className="text-sm">
+                          {predictionData.lower_bound.toLocaleString()} - {predictionData.upper_bound.toLocaleString()}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Confidence: {predictionData.confidence || 'medium'}
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-semibold text-muted-foreground mb-1">Prediction Date</div>
+                        <div className="text-sm">
+                          {new Date(predictionData.date).toLocaleDateString()}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Generated by Prophet AI
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* 7-Day Forecast */}
+              {forecastData && (
+                <Card className="temple-card">
+                  <CardHeader>
+                    <CardTitle className="temple-heading flex items-center gap-2">
+                      <Calendar className="w-6 h-6" />
+                      7-Day Forecast
+                    </CardTitle>
+                    <CardDescription>
+                      Predicted tourist footfall for the next week
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="grid gap-4">
+                      {forecastData.forecast.map((day, index) => (
+                        <div key={index} className="flex items-center justify-between p-4 rounded-lg border">
+                          <div className="flex items-center gap-4">
+                            <div className="text-sm font-medium">
+                              {new Date(day.date).toLocaleDateString('en-US', { 
+                                weekday: 'short', 
+                                month: 'short', 
+                                day: 'numeric' 
+                              })}
+                            </div>
+                            <div className="text-lg font-semibold">
+                              {day.predicted_tourists.toLocaleString()}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              ({day.lower_bound.toLocaleString()} - {day.upper_bound.toLocaleString()})
+                            </div>
+                          </div>
+                          <Badge className={getStatusColor(day.crowd_level)}>
+                            {day.crowd_level}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Trend Analysis */}
+              {trendData && (
+                <Card className="temple-card">
+                  <CardHeader>
+                    <CardTitle className="temple-heading flex items-center gap-2">
+                      <BarChart3 className="w-6 h-6" />
+                      Trend Analysis
+                    </CardTitle>
+                    <CardDescription>
+                      Historical patterns and trend insights
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <h4 className="font-semibold mb-3">Recent Trend</h4>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-2xl font-bold">
+                            {trendData.trend_direction === 'increasing' ? '↗️' : '↘️'}
+                          </span>
+                          <span className="text-lg font-semibold capitalize">
+                            {trendData.trend_direction}
+                          </span>
+                          <span className="text-sm text-muted-foreground">
+                            by {trendData.trend_percentage}%
+                          </span>
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          Recent average: {trendData.recent_average.toLocaleString()} tourists
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold mb-3">Weekly Pattern</h4>
+                        <div className="space-y-2">
+                          {trendData.weekly_averages.map((avg, index) => (
+                            <div key={index} className="flex justify-between text-sm">
+                              <span>Week {index + 1}:</span>
+                              <span className="font-medium">{Math.round(avg).toLocaleString()}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          )}
+
+          {/* Prediction Error State */}
+          {predictionError && (
+            <Card className="temple-card">
+              <CardContent className="p-6">
+                <div className="text-center text-muted-foreground">
+                  <Brain className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">Prediction data unavailable</p>
+                  <p className="text-xs mt-1">{predictionError}</p>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={fetchPredictionData}
+                    className="mt-3"
+                    disabled={isPredictionLoading}
+                  >
+                    <RefreshCw className={`w-4 h-4 mr-2 ${isPredictionLoading ? 'animate-spin' : ''}`} />
+                    Retry
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Recommendations */}
           <Card className="temple-card">
             <CardContent className="p-6">
@@ -437,6 +647,20 @@ const CrowdStatus: React.FC = () => {
                   <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
                     <p className="text-sm font-medium text-primary">
                       🙏 Perfect time for peaceful darshan at the Inner Sanctum
+                    </p>
+                  </div>
+                )}
+                {predictionData && predictionData.crowd_level === 'high' && (
+                  <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
+                    <p className="text-sm font-medium text-warning-foreground">
+                      🤖 AI predicts high crowd today ({predictionData.predicted_tourists.toLocaleString()} expected) - consider visiting tomorrow
+                    </p>
+                  </div>
+                )}
+                {predictionData && predictionData.crowd_level === 'low' && (
+                  <div className="p-3 rounded-lg bg-success/10 border border-success/20">
+                    <p className="text-sm font-medium text-success-foreground">
+                      🤖 AI predicts low crowd today ({predictionData.predicted_tourists.toLocaleString()} expected) - perfect time to visit!
                     </p>
                   </div>
                 )}
