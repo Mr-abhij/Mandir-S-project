@@ -22,8 +22,20 @@ import {
 const Dashboard: React.FC = () => {
   const [crowdData, setCrowdData] = useState<CrowdStatus | null>(null);
   const [tokenStats, setTokenStats] = useState<TokenStats | null>(null);
+  const [tokensBooked, setTokensBooked] = useState<number>(0);
+  const [tokensCheckedIn, setTokensCheckedIn] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+
+  const fetchDashboardStats = async () => {
+    try {
+      const dashboardStats = await api.getDashboardStats();
+      setTokensBooked(dashboardStats.tokens_booked);
+      setTokensCheckedIn(dashboardStats.tokens_checked_in);
+    } catch (error) {
+      console.error('Failed to fetch dashboard stats:', error);
+    }
+  };
 
   const fetchDashboardData = async () => {
     setIsLoading(true);
@@ -35,6 +47,8 @@ const Dashboard: React.FC = () => {
       setCrowdData(crowd);
       setTokenStats(tokens);
       setLastUpdated(new Date());
+      // Also fetch the real-time dashboard stats
+      await fetchDashboardStats();
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error);
     } finally {
@@ -45,9 +59,16 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     fetchDashboardData();
     
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(fetchDashboardData, 30000);
-    return () => clearInterval(interval);
+    // Auto-refresh dashboard data every 30 seconds
+    const dashboardInterval = setInterval(fetchDashboardData, 30000);
+    
+    // Auto-refresh dashboard stats every 3 seconds for real-time updates
+    const statsInterval = setInterval(fetchDashboardStats, 3000);
+    
+    return () => {
+      clearInterval(dashboardInterval);
+      clearInterval(statsInterval);
+    };
   }, []);
 
   // Mock data for charts
@@ -122,7 +143,7 @@ const Dashboard: React.FC = () => {
       </Card>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
         <Card className="temple-card">
           <CardContent className="text-center p-6">
             <div className="w-12 h-12 mx-auto temple-gradient rounded-full flex items-center justify-center mb-3">
@@ -143,9 +164,21 @@ const Dashboard: React.FC = () => {
               <Calendar className="w-6 h-6 text-success-foreground" />
             </div>
             <h3 className="text-2xl font-bold text-success">
-              {tokenStats?.totalBooked || 0}
+              {tokensBooked}
             </h3>
             <p className="text-sm text-muted-foreground">Tokens Booked</p>
+          </CardContent>
+        </Card>
+
+        <Card className="temple-card">
+          <CardContent className="text-center p-6">
+            <div className="w-12 h-12 mx-auto bg-primary rounded-full flex items-center justify-center mb-3">
+              <Users className="w-6 h-6 text-primary-foreground" />
+            </div>
+            <h3 className="text-2xl font-bold text-primary">
+              {tokensCheckedIn}
+            </h3>
+            <p className="text-sm text-muted-foreground">Checked In</p>
           </CardContent>
         </Card>
 
