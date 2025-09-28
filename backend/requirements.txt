@@ -3,6 +3,7 @@ Flask==3.0.0
 Flask-SQLAlchemy==3.1.1
 Flask-CORS==4.0.0
 Flask-Session==0.5.0
+Flask-Migrate==4.0.5
 
 # MySQL database drivers
 PyMySQL==1.1.0

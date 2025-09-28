@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { api, CrowdStatus, TokenStats } from '@/lib/api';
+import TempleMap from './TempleMap';
 import { 
   Users, 
   Calendar, 
@@ -83,9 +84,9 @@ const Dashboard: React.FC = () => {
   ];
 
   const pieData = tokenStats ? [
-    { name: 'Completed', value: tokenStats.completed, color: 'hsl(var(--success))' },
-    { name: 'Checked In', value: tokenStats.checkedIn, color: 'hsl(var(--warning))' },
-    { name: 'Upcoming', value: tokenStats.upcoming, color: 'hsl(var(--primary))' },
+    { name: 'Completed', value: tokenStats.completed, color: '#22c55e' },
+    { name: 'Checked In', value: tokenStats.checkedIn, color: '#f59e0b' },
+    { name: 'Upcoming', value: tokenStats.upcoming, color: '#3b82f6' },
   ] : [];
 
   const getStatusColor = (level: 'low' | 'medium' | 'high') => {
@@ -150,14 +151,11 @@ const Dashboard: React.FC = () => {
               <Users className="w-6 h-6 text-primary-foreground" />
             </div>
             <h3 className="text-2xl font-bold text-primary">
-              {crowdData ? Object.values(crowdData).reduce((sum, area) => 
-                typeof area === 'object' && 'count' in area ? sum + area.count : sum, 0
-              ) : 0}
+              {crowdData ? (crowdData.gate1.count + crowdData.gate2.count + crowdData.hall.count + crowdData.sanctum.count) : 0}
             </h3>
             <p className="text-sm text-muted-foreground">Total Present</p>
           </CardContent>
         </Card>
-
         <Card className="temple-card">
           <CardContent className="text-center p-6">
             <div className="w-12 h-12 mx-auto bg-success rounded-full flex items-center justify-center mb-3">
@@ -215,37 +213,12 @@ const Dashboard: React.FC = () => {
               <MapPin className="w-5 h-5" />
               Temple Map Overview
             </CardTitle>
+            <CardDescription>
+              Real-time crowd visualization across temple areas
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="relative h-64 bg-gradient-to-br from-primary/10 to-accent/10 rounded-lg border-2 border-dashed border-primary/20 flex items-center justify-center">
-              <div className="text-center">
-                <MapPin className="w-12 h-12 mx-auto text-primary mb-2" />
-                <p className="text-lg font-semibold text-primary">Interactive Temple Map</p>
-                <p className="text-sm text-muted-foreground">Real-time area visualization</p>
-              </div>
-              
-              {/* Mock area indicators */}
-              <div className="absolute top-4 left-4">
-                <Badge className={getStatusColor(crowdData?.gate1.level || 'low')}>
-                  Gate 1: {crowdData?.gate1.count || 0}
-                </Badge>
-              </div>
-              <div className="absolute top-4 right-4">
-                <Badge className={getStatusColor(crowdData?.gate2.level || 'low')}>
-                  Gate 2: {crowdData?.gate2.count || 0}
-                </Badge>
-              </div>
-              <div className="absolute bottom-4 left-4">
-                <Badge className={getStatusColor(crowdData?.hall.level || 'low')}>
-                  Hall: {crowdData?.hall.count || 0}
-                </Badge>
-              </div>
-              <div className="absolute bottom-4 right-4">
-                <Badge className={getStatusColor(crowdData?.sanctum.level || 'low')}>
-                  Sanctum: {crowdData?.sanctum.count || 0}
-                </Badge>
-              </div>
-            </div>
+            <TempleMap crowdData={crowdData} getStatusColor={getStatusColor} />
           </CardContent>
         </Card>
 

@@ -210,13 +210,14 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { api } from '@/lib/api';
-import { QrCode, Calendar, User, Phone, FileText } from 'lucide-react';
+import { QrCode, Calendar, User, Phone, FileText, Users } from 'lucide-react';
 
 interface BookingFormData {
   name: string;
   phone: string;
   idProof: string;
   slotTime: string;
+  memberCount: number;
 }
 
 // Helper: Normalize phone number to +91XXXXXXXXXX
@@ -233,7 +234,8 @@ const BookingForm: React.FC = () => {
     name: '',
     phone: '',
     idProof: '',
-    slotTime: ''
+    slotTime: '',
+    memberCount: 1
   });
   const [isLoading, setIsLoading] = useState(false);
   const [qrToken, setQrToken] = useState<string | null>(null);
@@ -246,7 +248,10 @@ const BookingForm: React.FC = () => {
   ];
 
   const handleInputChange = (field: keyof BookingFormData, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => ({ 
+      ...prev, 
+      [field]: field === 'memberCount' ? parseInt(value) || 1 : value 
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -271,7 +276,8 @@ const BookingForm: React.FC = () => {
         name: formData.name.trim(),
         phone: normalizePhone(formData.phone),
         idProof: formData.idProof.trim(),
-        slotTime: slotDateTime
+        slotTime: slotDateTime,
+        memberCount: formData.memberCount
       };
 
       const result = await api.bookToken(payload);
@@ -286,7 +292,7 @@ const BookingForm: React.FC = () => {
         description: "Your darshan token has been generated. Please save the QR code.",
       });
 
-      setFormData({ name: '', phone: '', idProof: '', slotTime: '' });
+      setFormData({ name: '', phone: '', idProof: '', slotTime: '', memberCount: 1 });
     } catch (error: any) {
       toast({
         title: "Booking Failed",
@@ -316,6 +322,7 @@ const BookingForm: React.FC = () => {
             </div>
             <div className="space-y-2 text-left">
               <p><strong>Name:</strong> {confirmedData.name}</p>
+              <p><strong>Members:</strong> {confirmedData.memberCount}</p>
               <p><strong>Slot:</strong> {confirmedData.slotTime}</p>
             </div>
             <div className="flex gap-2">
@@ -395,6 +402,23 @@ const BookingForm: React.FC = () => {
                 placeholder="Aadhaar/PAN/Passport number"
                 value={formData.idProof}
                 onChange={(e) => handleInputChange('idProof', e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="memberCount" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Number of Members
+              </Label>
+              <Input
+                id="memberCount"
+                type="number"
+                min="1"
+                max="10"
+                placeholder="1"
+                value={formData.memberCount}
+                onChange={(e) => handleInputChange('memberCount', e.target.value)}
                 required
               />
             </div>

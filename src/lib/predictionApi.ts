@@ -10,7 +10,7 @@ export interface PredictionData {
   confidence?: 'high' | 'medium' | 'low';
 }
 
-export interface ForecastData {
+export interface PredictionForecastData {
   forecast: PredictionData[];
   generated_at: string;
 }
@@ -75,8 +75,8 @@ class PredictionApiService {
     return this.fetchWithErrorHandling<PredictionData>('/current');
   }
 
-  async getForecast(days: number = 7): Promise<ForecastData> {
-    return this.fetchWithErrorHandling<ForecastData>(`/forecast?days=${days}`);
+  async getForecast(days: number = 7): Promise<PredictionForecastData> {
+    return this.fetchWithErrorHandling<PredictionForecastData>(`/forecast?days=${days}`);
   }
 
   async getHistoricalData(): Promise<HistoricalResponse> {

@@ -17,7 +17,7 @@ export interface PredictionResult {
   };
 }
 
-export interface ForecastData {
+export interface TouristForecastData {
   date: string;
   predicted_tourists: number;
   lower_bound: number;
@@ -232,8 +232,8 @@ class MLPredictor {
   }
 
   // Generate 7-day forecast
-  public generateForecast(startDate: Date): ForecastData[] {
-    const forecast: ForecastData[] = [];
+  public generateForecast(startDate: Date): TouristForecastData[] {
+    const forecast: TouristForecastData[] = [];
     
     for (let i = 0; i < 7; i++) {
       const date = new Date(startDate);
@@ -304,7 +304,7 @@ class MLPredictor {
   }
 
   // Public method to get 7-day forecast
-  public async getForecast(): Promise<ForecastData[]> {
+  public async getForecast(): Promise<TouristForecastData[]> {
     if (!this.isInitialized) {
       await this.initializeData();
     }

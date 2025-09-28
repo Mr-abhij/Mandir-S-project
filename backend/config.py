@@ -81,8 +81,9 @@ class Config:
     MYSQL_DB = os.environ.get('MYSQL_DB') or 'pilgrim_queue_db'
     MYSQL_PORT = os.environ.get('MYSQL_PORT') or 3306
     
-    # SQLAlchemy configuration
-    SQLALCHEMY_DATABASE_URI = f'mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}'
+    # SQLAlchemy configuration - Using SQLite for development
+    # SQLALCHEMY_DATABASE_URI = f'mysql+pymysql://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DB}'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///pilgrim_queue.db'  # SQLite for development
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = False  # Set to True for SQL query logging
     

@@ -18,32 +18,38 @@
 // }
 
 export interface CrowdStatus {
-  main_gate: {
+  gate1: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    wait_time: number;
-    last_updated: string;
+    waitTime: number;
   };
-  rear_gate: {
+  gate2: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    wait_time: number;
-    last_updated: string;
+    waitTime: number;
   };
   hall: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    wait_time: number;
-    last_updated: string;
+    waitTime: number;
   };
-  entrance: {
+  sanctum: {
     count: number;
     level: 'low' | 'medium' | 'high';
-    wait_time: number;
-    last_updated: string;
+    waitTime: number;
   };
   overall: 'low' | 'medium' | 'high';
-  last_updated: string;
+  lastUpdated: string;
+}
+
+export interface TokenStats {
+  totalBooked: number;
+  todayBooked: number;
+  available: number;
+  checkedIn: number;
+  completed: number;
+  upcoming: number;
+  timestamp: string;
 }
 
 // export interface TokenStats {
@@ -54,10 +60,10 @@ export interface CrowdStatus {
 //   upcoming: number;
 // }
 
-export interface ForecastData {
+export interface WaitTimeForecast {
   time: string;
-  predicted: number;
-  current: number;
+  predicted: number;  // Wait time in minutes
+  current: number;    // Current wait time in minutes
 }
 
 // // Mock data
@@ -89,7 +95,7 @@ export interface ForecastData {
 //   lastUpdated: new Date().toISOString()
 // };
 
-// const mockForecast: ForecastData[] = [
+// const mockForecast: WaitTimeForecast[] = [
 //   { time: '09:00', predicted: 30, current: 25 },
 //   { time: '10:00', predicted: 45, current: 40 },
 //   { time: '11:00', predicted: 60, current: 55 },
@@ -136,7 +142,7 @@ export interface ForecastData {
 //     return mockCrowdStatus;
 //   },
 
-//   async getForecast(): Promise<ForecastData[]> {
+//   async getForecast(): Promise<WaitTimeForecast[]> {
 //     // Mock API call - replace with: GET /forecast
 //     await new Promise(resolve => setTimeout(resolve, 600));
 //     return mockForecast;
@@ -196,7 +202,7 @@ const API_BASE = 'http://localhost:5000/api';
 
 export const api = {
   // Pilgrim APIs
-  async bookToken(data: { name: string; phone: string; idProof: string; slotTime: string }) {
+  async bookToken(data: { name: string; phone: string; idProof: string; slotTime: string; memberCount: number }) {
     const response = await fetch(`${API_BASE}/book-token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -229,7 +235,7 @@ export const api = {
     return response.json();
   },
 
-  async getForecast() {
+  async getForecast(): Promise<WaitTimeForecast[]> {
     const response = await fetch(`${API_BASE}/forecast`);
     if (!response.ok) throw new Error('Failed to fetch forecast');
     return response.json();
@@ -265,10 +271,7 @@ export const api = {
   },
 
   async getDashboardStats() {
-    const token = getAuthToken();
-    const response = await fetch(`${API_BASE}/dashboard-stats`, {
-      headers: { Authorization: `Bearer ${token}` }, // ✅ added
-    });
+    const response = await fetch(`${API_BASE}/dashboard-stats`);
     if (!response.ok) throw new Error('Failed to fetch dashboard stats');
     return response.json();
   },

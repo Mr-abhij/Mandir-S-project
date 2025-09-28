@@ -32,7 +32,7 @@ def normalize_phone(phone: str) -> str:
 def book_token():
     try:
         data = request.get_json()
-        required_fields = ['name', 'phone', 'idProof', 'slotTime']
+        required_fields = ['name', 'phone', 'idProof', 'slotTime', 'memberCount']
         for field in required_fields:
             if not data.get(field):
                 return jsonify({'success': False, 'message': f'Missing required field: {field}'}), 400
@@ -41,6 +41,7 @@ def book_token():
         phone = normalize_phone(data['phone'])
         id_proof = data['idProof'].strip()
         slot_time_str = data['slotTime'].strip()
+        member_count = int(data.get('memberCount', 1))
 
         # Check if user exists
         user = User.query.filter_by(phone=phone).first()
@@ -56,7 +57,7 @@ def book_token():
             return jsonify({'success': False, 'message': 'Invalid slot time format'}), 400
 
         # Create token
-        token = Token(user_id=user.id, slot_time=slot_time, status='upcoming', qr_code='')
+        token = Token(user_id=user.id, slot_time=slot_time, status='upcoming', qr_code='', member_count=member_count)
         db.session.add(token)
         db.session.flush()
 

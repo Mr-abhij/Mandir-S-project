@@ -51,6 +51,7 @@ class Token(db.Model):
     status = db.Column(db.Enum('upcoming', 'checked-in', 'completed'), 
                       default='upcoming', nullable=False)
     qr_code = db.Column(db.String(100), unique=True, nullable=False)
+    member_count = db.Column(db.Integer, default=1, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)  # Added index for daily filtering
     checked_in_at = db.Column(db.DateTime, nullable=True)
     completed_at = db.Column(db.DateTime, nullable=True)
@@ -133,6 +134,7 @@ class Token(db.Model):
             'slot_time': self.slot_time.isoformat() if self.slot_time else None,
             'status': self.status,
             'qr_code': self.qr_code,
+            'member_count': self.member_count,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'checked_in_at': self.checked_in_at.isoformat() if self.checked_in_at else None,
             'completed_at': self.completed_at.isoformat() if self.completed_at else None,
