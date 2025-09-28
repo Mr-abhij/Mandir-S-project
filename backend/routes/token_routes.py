@@ -7,6 +7,12 @@ from flask import Blueprint, request, jsonify
 from models import db, User, Token
 from datetime import datetime
 import re
+import sys
+import os
+
+# Add utils to path for Email service
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', 'utils'))
+from email_service import send_booking_email
 
 token_bp = Blueprint('token', __name__)
 
@@ -39,6 +45,7 @@ def book_token():
 
         name = data['name'].strip()
         phone = normalize_phone(data['phone'])
+        email = data.get('email', '').strip() if data.get('email') else None  # Optional email
         id_proof = data['idProof'].strip()
         slot_time_str = data['slotTime'].strip()
         member_count = int(data.get('memberCount', 1))
@@ -46,9 +53,13 @@ def book_token():
         # Check if user exists
         user = User.query.filter_by(phone=phone).first()
         if not user:
-            user = User(name=name, phone=phone, id_proof=id_proof)
+            user = User(name=name, phone=phone, email=email, id_proof=id_proof)
             db.session.add(user)
             db.session.flush()  # ensure user.id is available
+        else:
+            # Update email if provided and different
+            if email and user.email != email:
+                user.email = email
 
         # Parse slot time
         try:
@@ -66,12 +77,43 @@ def book_token():
         token.qr_code = token_id
         db.session.commit()
 
+        # Send Email notification (if email provided)
+        email_sent = False
+        if email:  # Only send email if email address is provided
+            try:
+                qr_data = token.get_qr_data()
+                qr_base64 = None
+                if qr_data and qr_data.get('qr_base64'):
+                    # Extract just the base64 part without the data:image/png;base64, prefix
+                    qr_base64 = qr_data['qr_base64'].split(',')[1] if ',' in qr_data['qr_base64'] else qr_data['qr_base64']
+                
+                email_sent = send_booking_email(
+                    email=email,
+                    name=name,
+                    token_number=token_id,
+                    slot_time=slot_time_str,
+                    member_count=member_count,
+                    qr_base64=qr_base64
+                )
+            except Exception as email_error:
+                print(f"⚠️ Email sending failed: {email_error}")
+                # Don't fail the booking if email fails
+
         qr_data = token.get_qr_data()
+        
+        # Create response message based on email status
+        if email:
+            email_message = "Email confirmation sent to your email." if email_sent else "Email notification could not be sent, but your booking is confirmed."
+        else:
+            email_message = "No email provided - you can view your booking details below."
+        
         return jsonify({
             'success': True,
             'token_id': token_id,
             'qr_url': qr_data.get('qr_url') if qr_data else None,
-            'qr_base64': qr_data.get('qr_base64') if qr_data else None
+            'qr_base64': qr_data.get('qr_base64') if qr_data else None,
+            'email_sent': email_sent,
+            'message': f'Token booked successfully! {email_message}'
         }), 201
 
     except Exception as e:

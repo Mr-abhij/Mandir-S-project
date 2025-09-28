@@ -17,7 +17,7 @@ const LandingPage: React.FC = () => {
           <a href="#how-it-works">How It Works</a>
         </nav>
         <div className="flex gap-4">
-          <Button variant="outline" onClick={() => navigate("/admin")}>
+          <Button variant="outline" onClick={() => navigate("/authority")}>
             Admin Login
           </Button>
           <Button
@@ -32,9 +32,9 @@ const LandingPage: React.FC = () => {
       {/* Hero Section */}
       <section className="relative bg-gray-900 text-white text-center py-20 px-6">
         <img
-          src="/temple-bg.jpg"
-          alt="Temple"
-          className="absolute inset-0 w-full h-full object-cover opacity-30"
+          src="https://s7ap1.scene7.com/is/image/incredibleindia/dwarkadish-temple-dwarka-city-hero?qlt=82&ts=1726734871167"
+          alt="Dwarkadish Temple, Dwarka"
+          className="absolute inset-0 w-full h-full object-cover opacity-40"
         />
         <div className="relative z-10 max-w-3xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-bold">

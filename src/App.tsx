@@ -62,6 +62,17 @@ import LEDBoardPage from "./pages/LEDBoardPage";
 import KioskPage from "./pages/KioskPage";
 import NotFound from "./pages/NotFound";
 
+// New feature pages
+import TrafficPage from "./pages/TrafficPage";
+import PilgrimEngagementPage from "./pages/PilgrimEngagementPage";
+import AccessibilityPage from "./pages/AccessibilityPage";
+import EmergencySafetyPage from "./pages/EmergencySafetyPage";
+import PilgrimEmergencyPage from "./pages/PilgrimEmergencyPage";
+import TempleAssistantPage from "./pages/TempleAssistantPage";
+import SmartRecommendationsPage from "./pages/SmartRecommendationsPage";
+import PilgrimageAnalyticsPage from "./pages/PilgrimageAnalyticsPage";
+import SpecialNeedsSupportPage from "./pages/SpecialNeedsSupportPage";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -80,13 +91,24 @@ const App = () => (
           <Route path="/crowd-status" element={<CrowdStatusPage />} />
           <Route path="/forecast" element={<ForecastPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
+          
+          {/* New feature routes */}
+          <Route path="/traffic" element={<TrafficPage />} />
+          <Route path="/pilgrim-info" element={<PilgrimEngagementPage />} />
+          <Route path="/accessibility" element={<AccessibilityPage />} />
+          <Route path="/emergency-sos" element={<PilgrimEmergencyPage />} />
+          <Route path="/temple-assistant" element={<TempleAssistantPage />} />
+          <Route path="/smart-recommendations" element={<SmartRecommendationsPage />} />
+          <Route path="/pilgrimage-analytics" element={<PilgrimageAnalyticsPage />} />
+          <Route path="/special-needs" element={<SpecialNeedsSupportPage />} />
 
           {/* Authority routes */}
           <Route path="/authority" element={<AuthorityPage />} />
           <Route path="/authority/dashboard" element={<AuthorityDashboardPage />} />
+          <Route path="/authority/emergency-safety" element={<EmergencySafetyPage />} />
 
-          {/* ✅ Alias for /admin */}
-          <Route path="/admin" element={<AuthorityDashboardPage />} />
+          {/* ✅ Alias for /admin - redirects to login first */}
+          <Route path="/admin" element={<AuthorityPage />} />
 
           {/* Public displays */}
           <Route path="/public/led-board" element={<LEDBoardPage />} />

@@ -12,12 +12,12 @@ from io import BytesIO
 class CrowdDetector:
     def __init__(self):
         # Load YOLO model for person detection
-        self.model = YOLO('yolov8n.pt')  # Using nano version for speed
+        self.model = YOLO('models/yolov8n.pt')  # Using nano version for speed
         self.video_sources = {
-            'main_gate': 'MOT20-08-raw.webm',
-            'rear_gate': 'MOT17-03-raw.webm', 
-            'hall': 'MOT17-08-FRCNN-raw.webm',
-            'entrance': '4k video Crowd waiting to get into queue evening shot tear temple Free Video Stock Footage.mp4'
+            'main_gate': 'videos/MOT20-08-raw.webm',
+            'rear_gate': 'videos/MOT17-03-raw.webm', 
+            'hall': 'videos/MOT17-08-FRCNN-raw.webm',
+            'entrance': 'videos/4k video Crowd waiting to get into queue evening shot tear temple Free Video Stock Footage.mp4'
         }
         self.crowd_data = {
             'main_gate': {'count': 0, 'level': 'low', 'wait_time': 0, 'last_updated': None},

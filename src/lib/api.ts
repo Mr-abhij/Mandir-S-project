@@ -17,6 +17,16 @@
 //   createdAt: string;
 // }
 
+export interface Token {
+  id: string;
+  userId: string;
+  slotTime: string;
+  status: 'upcoming' | 'checked-in' | 'completed';
+  qrCode: string;
+  createdAt: string;
+  memberCount?: number;
+}
+
 export interface CrowdStatus {
   gate1: {
     count: number;
@@ -202,7 +212,7 @@ const API_BASE = 'http://localhost:5000/api';
 
 export const api = {
   // Pilgrim APIs
-  async bookToken(data: { name: string; phone: string; idProof: string; slotTime: string; memberCount: number }) {
+  async bookToken(data: { name: string; phone: string; email?: string; idProof: string; slotTime: string; memberCount: number }) {
     const response = await fetch(`${API_BASE}/book-token`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -296,12 +306,12 @@ export const api = {
       console.error('Error fetching live crowd status:', error);
       // Return mock data if API is not available
       return {
-        main_gate: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
-        rear_gate: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
-        hall: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
-        entrance: { count: 0, level: 'low', wait_time: 0, last_updated: new Date().toISOString() },
+        gate1: { count: 0, level: 'low', waitTime: 0 },
+        gate2: { count: 0, level: 'low', waitTime: 0 },
+        hall: { count: 0, level: 'low', waitTime: 0 },
+        sanctum: { count: 0, level: 'low', waitTime: 0 },
         overall: 'low',
-        last_updated: new Date().toISOString()
+        lastUpdated: new Date().toISOString()
       };
     }
   },

@@ -1,6 +1,6 @@
 import React from 'react';
 import Navigation from '@/components/layout/Navigation';
-import BookingForm from '@/components/pilgrim/BookingForm';
+import VoiceBookingForm from '@/components/pilgrim/VoiceBookingForm';
 
 const BookTokenPage = () => {
   return (
@@ -10,7 +10,7 @@ const BookTokenPage = () => {
           <Navigation userType="pilgrim" />
         </div>
         <div className="lg:col-span-3 flex items-center justify-center">
-          <BookingForm />
+          <VoiceBookingForm />
         </div>
       </div>
     </div>

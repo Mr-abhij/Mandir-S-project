@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Auth Tokens - MandirSarthi</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; text-align: center; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        .clear-btn { background: #dc2626; color: white; border: none; border-radius: 5px; }
+        .status { margin: 20px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #dcfce7; color: #166534; }
+        .info { background: #dbeafe; color: #1e40af; }
+    </style>
+</head>
+<body>
+    <h1>🔐 MandirSarthi Auth Token Manager</h1>
+    <p>Use this utility to clear authentication tokens for testing the login flow.</p>
+    
+    <div id="status" class="status info">
+        Current token status: <span id="token-status">Checking...</span>
+    </div>
+    
+    <button class="clear-btn" onclick="clearTokens()">Clear All Auth Tokens</button>
+    <button onclick="checkTokens()">Check Token Status</button>
+    <button onclick="redirectToLogin()">Go to Login Page</button>
+    
+    <div style="margin-top: 30px;">
+        <h3>Instructions:</h3>
+        <ol style="text-align: left; max-width: 600px; margin: 0 auto;">
+            <li>Click "Clear All Auth Tokens" to remove any stored authentication</li>
+            <li>Click "Go to Login Page" to test the login flow</li>
+            <li>Try logging in with: <strong>admin</strong> / <strong>temple123</strong></li>
+            <li>After login, you should see the dashboard with a logout button</li>
+            <li>Click logout to return to login page</li>
+        </ol>
+    </div>
+
+    <script>
+        function clearTokens() {
+            localStorage.removeItem('authority-token');
+            sessionStorage.removeItem('authority-token');
+            document.getElementById('status').innerHTML = '<span style="color: #dc2626;">✅ All authentication tokens cleared!</span>';
+            document.getElementById('status').className = 'status success';
+            checkTokens();
+        }
+        
+        function checkTokens() {
+            const token = localStorage.getItem('authority-token');
+            const statusEl = document.getElementById('token-status');
+            
+            if (token) {
+                statusEl.innerHTML = '🔐 Token exists (user appears logged in)';
+                statusEl.style.color = '#f59e0b';
+            } else {
+                statusEl.innerHTML = '🔓 No token found (user not logged in)';
+                statusEl.style.color = '#22c55e';
+            }
+        }
+        
+        function redirectToLogin() {
+            window.open('http://localhost:5173/authority', '_blank');
+        }
+        
+        // Check status on page load
+        checkTokens();
+    </script>
+</body>
+</html>

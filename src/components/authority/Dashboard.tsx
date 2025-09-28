@@ -1,12 +1,15 @@
 // Authority Main Dashboard Component
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { api, CrowdStatus, TokenStats } from '@/lib/api';
-import TempleMap from './TempleMap';
 import { 
   Users, 
   Calendar, 
@@ -17,16 +20,20 @@ import {
   RefreshCw,
   Settings,
   Monitor,
-  Activity
+  Activity,
+  LogOut
 } from 'lucide-react';
 
 const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [crowdData, setCrowdData] = useState<CrowdStatus | null>(null);
   const [tokenStats, setTokenStats] = useState<TokenStats | null>(null);
   const [tokensBooked, setTokensBooked] = useState<number>(0);
   const [tokensCheckedIn, setTokensCheckedIn] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [broadcastMessage, setBroadcastMessage] = useState('');
+  const [showBroadcastDialog, setShowBroadcastDialog] = useState(false);
 
   const fetchDashboardStats = async () => {
     try {
@@ -89,12 +96,36 @@ const Dashboard: React.FC = () => {
     { name: 'Upcoming', value: tokenStats.upcoming, color: '#3b82f6' },
   ] : [];
 
+  const handleLogout = () => {
+    // Clear authentication token
+    localStorage.removeItem('authority-token');
+    // Navigate to login page with logout state
+    navigate('/authority', { state: { logout: true } });
+  };
+
   const getStatusColor = (level: 'low' | 'medium' | 'high') => {
     switch (level) {
       case 'low': return 'bg-success text-success-foreground';
       case 'medium': return 'bg-warning text-warning-foreground';
       case 'high': return 'bg-destructive text-destructive-foreground';
     }
+  };
+
+  const handleEmergencyBroadcast = () => {
+    if (!broadcastMessage.trim()) {
+      alert('Please enter a broadcast message');
+      return;
+    }
+    
+    // Simulate emergency broadcast
+    alert(`Emergency Broadcast Sent!\n\nMessage: "${broadcastMessage}"\n\nThis message has been sent to all pilgrims and staff members.`);
+    
+    // Reset form
+    setBroadcastMessage('');
+    setShowBroadcastDialog(false);
+    
+    // In a real implementation, this would call an API to send the broadcast
+    console.log('Emergency broadcast sent:', broadcastMessage);
   };
 
   if (isLoading && !crowdData) {
@@ -128,7 +159,14 @@ const Dashboard: React.FC = () => {
             <div className="flex items-center gap-4">
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Last updated</p>
-                <p className="text-sm font-medium">{lastUpdated.toLocaleTimeString()}</p>
+                <p className="text-sm font-medium">
+                  {lastUpdated.toLocaleTimeString('en-US', { 
+                    hour12: true, 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                  })}
+                </p>
               </div>
               <Button 
                 variant="outline" 
@@ -137,6 +175,14 @@ const Dashboard: React.FC = () => {
                 disabled={isLoading}
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              </Button>
+              <Button 
+                variant="destructive" 
+                size="sm"
+                onClick={handleLogout}
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Logout
               </Button>
             </div>
           </div>
@@ -210,15 +256,58 @@ const Dashboard: React.FC = () => {
         <Card className="temple-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <MapPin className="w-5 h-5" />
-              Temple Map Overview
+              <Users className="w-5 h-5" />
+              Live Crowd Status
             </CardTitle>
             <CardDescription>
-              Real-time crowd visualization across temple areas
+              Real-time crowd levels across temple areas
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <TempleMap crowdData={crowdData} getStatusColor={getStatusColor} />
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg border">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold">Main Gate</h4>
+                    <Badge className={getStatusColor(crowdData?.gate1.level || 'low')}>
+                      {crowdData?.gate1.level || 'low'}
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-bold">{crowdData?.gate1.count || 0}</p>
+                  <p className="text-sm text-muted-foreground">People waiting</p>
+                </div>
+                <div className="p-4 rounded-lg border">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold">Side Gate</h4>
+                    <Badge className={getStatusColor(crowdData?.gate2.level || 'low')}>
+                      {crowdData?.gate2.level || 'low'}
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-bold">{crowdData?.gate2.count || 0}</p>
+                  <p className="text-sm text-muted-foreground">People waiting</p>
+                </div>
+                <div className="p-4 rounded-lg border">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold">Main Hall</h4>
+                    <Badge className={getStatusColor(crowdData?.hall.level || 'low')}>
+                      {crowdData?.hall.level || 'low'}
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-bold">{crowdData?.hall.count || 0}</p>
+                  <p className="text-sm text-muted-foreground">People inside</p>
+                </div>
+                <div className="p-4 rounded-lg border">
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold">Sanctum</h4>
+                    <Badge className={getStatusColor(crowdData?.sanctum.level || 'low')}>
+                      {crowdData?.sanctum.level || 'low'}
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-bold">{crowdData?.sanctum.count || 0}</p>
+                  <p className="text-sm text-muted-foreground">People inside</p>
+                </div>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
@@ -319,7 +408,12 @@ const Dashboard: React.FC = () => {
                 All systems functioning normally
               </p>
             </div>
-            <Button variant="destructive" className="w-full" size="sm">
+            <Button 
+              variant="destructive" 
+              className="w-full" 
+              size="sm"
+              onClick={() => setShowBroadcastDialog(true)}
+            >
               <AlertTriangle className="w-4 h-4 mr-2" />
               Emergency Broadcast
             </Button>
@@ -355,6 +449,52 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Emergency Broadcast Dialog */}
+      <Dialog open={showBroadcastDialog} onOpenChange={setShowBroadcastDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="w-5 h-5" />
+              Emergency Broadcast
+            </DialogTitle>
+            <DialogDescription>
+              Send an urgent message to all pilgrims and staff members. This will be displayed immediately on all screens and sent as notifications.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="broadcast-message">Broadcast Message</Label>
+              <Textarea
+                id="broadcast-message"
+                placeholder="Enter emergency message (e.g., 'Please evacuate the main hall immediately due to maintenance work')"
+                value={broadcastMessage}
+                onChange={(e) => setBroadcastMessage(e.target.value)}
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setBroadcastMessage('');
+                setShowBroadcastDialog(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={handleEmergencyBroadcast}
+              disabled={!broadcastMessage.trim()}
+            >
+              <AlertTriangle className="w-4 h-4 mr-2" />
+              Send Broadcast
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

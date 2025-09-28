@@ -19,7 +19,7 @@ def load_data_and_train_model():
     
     try:
         # Load the dataset
-        df = pd.read_csv('tourist_footfall_daily_3years.csv')
+        df = pd.read_csv('data/tourist_footfall_daily_3years.csv')
         
         # Prepare data for Prophet
         df.rename(columns={'date': 'ds', 'tourists': 'y'}, inplace=True)

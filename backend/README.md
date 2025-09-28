@@ -1,13 +1,21 @@
-# Smart Pilgrim Queue Management System - Backend
+# MandirSarthi Backend - Smart Pilgrim Queue Management System
 
-Flask + MySQL backend for the Smart Pilgrim Queue & Crowd Management System.
+Flask-based microservices backend with SQLite database for the complete pilgrim management solution.
+
+## 🏗️ Microservices Architecture
+
+**4 Independent Backend Services:**
+- **Port 5000**: Main Backend API (Authentication, Tokens, Dashboard)
+- **Port 5001**: Crowd Detection API (AI Analysis, CCTV Monitoring)
+- **Port 5002**: Traffic Management API (parking, Shuttles, Traffic Flow)
+- **Port 5003**: Emergency Safety API (Panic Detection, SOS, Barricades)
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Python 3.8+
-- MySQL Server 5.7+ or 8.0+
+- Python 3.11+
 - pip (Python package manager)
+- SQLite (included with Python)
 
 ### Installation
 

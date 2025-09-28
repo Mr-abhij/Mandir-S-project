@@ -210,11 +210,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { api } from '@/lib/api';
-import { QrCode, Calendar, User, Phone, FileText, Users } from 'lucide-react';
+import { QrCode, Calendar, User, Phone, FileText, Users, Mail } from 'lucide-react';
 
 interface BookingFormData {
   name: string;
   phone: string;
+  email: string;
   idProof: string;
   slotTime: string;
   memberCount: number;
@@ -233,6 +234,7 @@ const BookingForm: React.FC = () => {
   const [formData, setFormData] = useState<BookingFormData>({
     name: '',
     phone: '',
+    email: '',
     idProof: '',
     slotTime: '',
     memberCount: 1
@@ -243,8 +245,21 @@ const BookingForm: React.FC = () => {
   const { toast } = useToast();
 
   const timeSlots = [
-    '06:00', '07:00', '08:00', '09:00', '10:00', '11:00',
-    '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'
+    { value: '06:00', label: '06:00 (6:00 AM)' },
+    { value: '07:00', label: '07:00 (7:00 AM)' },
+    { value: '08:00', label: '08:00 (8:00 AM)' },
+    { value: '09:00', label: '09:00 (9:00 AM)' },
+    { value: '10:00', label: '10:00 (10:00 AM)' },
+    { value: '11:00', label: '11:00 (11:00 AM)' },
+    { value: '12:00', label: '12:00 (12:00 PM)' },
+    { value: '13:00', label: '13:00 (1:00 PM)' },
+    { value: '14:00', label: '14:00 (2:00 PM)' },
+    { value: '15:00', label: '15:00 (3:00 PM)' },
+    { value: '16:00', label: '16:00 (4:00 PM)' },
+    { value: '17:00', label: '17:00 (5:00 PM)' },
+    { value: '18:00', label: '18:00 (6:00 PM)' },
+    { value: '19:00', label: '19:00 (7:00 PM)' },
+    { value: '20:00', label: '20:00 (8:00 PM)' }
   ];
 
   const handleInputChange = (field: keyof BookingFormData, value: string) => {
@@ -275,6 +290,7 @@ const BookingForm: React.FC = () => {
       const payload = {
         name: formData.name.trim(),
         phone: normalizePhone(formData.phone),
+        email: formData.email.trim() || undefined, // Send email only if provided
         idProof: formData.idProof.trim(),
         slotTime: slotDateTime,
         memberCount: formData.memberCount
@@ -287,12 +303,19 @@ const BookingForm: React.FC = () => {
       setQrToken(result.qr_base64);
       setConfirmedData(formData);
 
+      // Show success message with email confirmation
+      const emailMessage = result.email_sent 
+        ? "📧 Email confirmation sent with QR code and details!"
+        : formData.email 
+          ? "⚠️ Email could not be sent, but your booking is confirmed."
+          : "📱 Booking confirmed! QR code generated below.";
+
       toast({
         title: "Token Booked Successfully! 🎫",
-        description: "Your darshan token has been generated. Please save the QR code.",
+        description: `Your darshan token has been generated. ${emailMessage}`,
       });
 
-      setFormData({ name: '', phone: '', idProof: '', slotTime: '', memberCount: 1 });
+      setFormData({ name: '', phone: '', email: '', idProof: '', slotTime: '', memberCount: 1 });
     } catch (error: any) {
       toast({
         title: "Booking Failed",
@@ -392,6 +415,23 @@ const BookingForm: React.FC = () => {
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="email" className="flex items-center gap-2">
+                <Mail className="w-4 h-4" />
+                Email Address (Optional)
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="your.email@example.com"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                📧 Receive booking confirmation with QR code via email
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="idProof" className="flex items-center gap-2">
                 <FileText className="w-4 h-4" />
                 ID Proof Number
@@ -434,8 +474,8 @@ const BookingForm: React.FC = () => {
                 </SelectTrigger>
                 <SelectContent>
                   {timeSlots.map(slot => (
-                    <SelectItem key={slot} value={slot}>
-                      {slot} - Morning/Evening Darshan
+                    <SelectItem key={slot.value} value={slot.value}>
+                      {slot.label} - Darshan
                     </SelectItem>
                   ))}
                 </SelectContent>

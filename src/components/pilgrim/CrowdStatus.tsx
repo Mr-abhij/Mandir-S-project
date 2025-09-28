@@ -109,7 +109,13 @@ const CrowdStatus: React.FC = () => {
             <div className="flex items-center gap-4">
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Last updated</p>
-                <p className="text-sm font-medium">{lastUpdated.toLocaleTimeString()}</p>
+                <p className="text-sm font-medium">
+                  {lastUpdated.toLocaleTimeString('en-US', { 
+                    hour12: true, 
+                    hour: '2-digit', 
+                    minute: '2-digit'
+                  })}
+                </p>
               </div>
               <div className="flex gap-2">
                 <Button 
