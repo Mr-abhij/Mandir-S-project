@@ -8,8 +8,12 @@ import { Progress } from '@/components/ui/progress';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { api, CrowdStatus, TokenStats } from '@/lib/api';
+import CrowdHeatmap from './CrowdHeatmap';
+import AIForecast from './AIForecast';
+import CrowdAlerts from './CrowdAlerts';
 import { 
   Users, 
   Calendar, 
@@ -21,7 +25,9 @@ import {
   Settings,
   Monitor,
   Activity,
-  LogOut
+  LogOut,
+  Brain,
+  Eye
 } from 'lucide-react';
 
 const Dashboard: React.FC = () => {
@@ -48,8 +54,9 @@ const Dashboard: React.FC = () => {
   const fetchDashboardData = async () => {
     setIsLoading(true);
     try {
+      // Use the same real-time APIs as pilgrim components
       const [crowd, tokens] = await Promise.all([
-        api.getCrowdStatus(),
+        api.getLiveCrowdStatus(),
         api.getTokenStats()
       ]);
       setCrowdData(crowd);
@@ -67,8 +74,8 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     fetchDashboardData();
     
-    // Auto-refresh dashboard data every 30 seconds
-    const dashboardInterval = setInterval(fetchDashboardData, 30000);
+    // Auto-refresh dashboard data every 5 seconds to match pilgrim components
+    const dashboardInterval = setInterval(fetchDashboardData, 5000);
     
     // Auto-refresh dashboard stats every 3 seconds for real-time updates
     const statsInterval = setInterval(fetchDashboardStats, 3000);
@@ -189,6 +196,17 @@ const Dashboard: React.FC = () => {
         </CardHeader>
       </Card>
 
+      {/* Main Dashboard Tabs */}
+      <Tabs defaultValue="overview" className="w-full">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="heatmap">Live Heatmap</TabsTrigger>
+          <TabsTrigger value="forecast">AI Forecast</TabsTrigger>
+          <TabsTrigger value="alerts">Live Alerts</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-6">
+
       {/* Key Metrics */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
         <Card className="temple-card">
@@ -197,7 +215,12 @@ const Dashboard: React.FC = () => {
               <Users className="w-6 h-6 text-primary-foreground" />
             </div>
             <h3 className="text-2xl font-bold text-primary">
-              {crowdData ? (crowdData.gate1.count + crowdData.gate2.count + crowdData.hall.count + crowdData.sanctum.count) : 0}
+              {crowdData ? (
+                (crowdData.gate1?.count || 0) + 
+                (crowdData.gate2?.count || 0) + 
+                (crowdData.hall?.count || 0) + 
+                (crowdData.sanctum?.count || 0)
+              ) : 0}
             </h3>
             <p className="text-sm text-muted-foreground">Total Present</p>
           </CardContent>
@@ -232,7 +255,7 @@ const Dashboard: React.FC = () => {
               <TrendingUp className="w-6 h-6 text-warning-foreground" />
             </div>
             <h3 className="text-2xl font-bold text-warning">
-              {crowdData?.gate1.waitTime || 0}
+              {crowdData?.gate1?.waitTime || 0}
             </h3>
             <p className="text-sm text-muted-foreground">Avg Wait (mins)</p>
           </CardContent>
@@ -269,41 +292,41 @@ const Dashboard: React.FC = () => {
                 <div className="p-4 rounded-lg border">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold">Main Gate</h4>
-                    <Badge className={getStatusColor(crowdData?.gate1.level || 'low')}>
-                      {crowdData?.gate1.level || 'low'}
+                    <Badge className={getStatusColor(crowdData?.gate1?.level || 'low')}>
+                      {crowdData?.gate1?.level || 'low'}
                     </Badge>
                   </div>
-                  <p className="text-2xl font-bold">{crowdData?.gate1.count || 0}</p>
+                  <p className="text-2xl font-bold">{crowdData?.gate1?.count || 0}</p>
                   <p className="text-sm text-muted-foreground">People waiting</p>
                 </div>
                 <div className="p-4 rounded-lg border">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold">Side Gate</h4>
-                    <Badge className={getStatusColor(crowdData?.gate2.level || 'low')}>
-                      {crowdData?.gate2.level || 'low'}
+                    <Badge className={getStatusColor(crowdData?.gate2?.level || 'low')}>
+                      {crowdData?.gate2?.level || 'low'}
                     </Badge>
                   </div>
-                  <p className="text-2xl font-bold">{crowdData?.gate2.count || 0}</p>
+                  <p className="text-2xl font-bold">{crowdData?.gate2?.count || 0}</p>
                   <p className="text-sm text-muted-foreground">People waiting</p>
                 </div>
                 <div className="p-4 rounded-lg border">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold">Main Hall</h4>
-                    <Badge className={getStatusColor(crowdData?.hall.level || 'low')}>
-                      {crowdData?.hall.level || 'low'}
+                    <Badge className={getStatusColor(crowdData?.hall?.level || 'low')}>
+                      {crowdData?.hall?.level || 'low'}
                     </Badge>
                   </div>
-                  <p className="text-2xl font-bold">{crowdData?.hall.count || 0}</p>
+                  <p className="text-2xl font-bold">{crowdData?.hall?.count || 0}</p>
                   <p className="text-sm text-muted-foreground">People inside</p>
                 </div>
                 <div className="p-4 rounded-lg border">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold">Sanctum</h4>
-                    <Badge className={getStatusColor(crowdData?.sanctum.level || 'low')}>
-                      {crowdData?.sanctum.level || 'low'}
+                    <Badge className={getStatusColor(crowdData?.sanctum?.level || 'low')}>
+                      {crowdData?.sanctum?.level || 'low'}
                     </Badge>
                   </div>
-                  <p className="text-2xl font-bold">{crowdData?.sanctum.count || 0}</p>
+                  <p className="text-2xl font-bold">{crowdData?.sanctum?.count || 0}</p>
                   <p className="text-sm text-muted-foreground">People inside</p>
                 </div>
               </div>
@@ -449,6 +472,20 @@ const Dashboard: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+        </TabsContent>
+
+        <TabsContent value="heatmap">
+          <CrowdHeatmap />
+        </TabsContent>
+
+        <TabsContent value="forecast">
+          <AIForecast />
+        </TabsContent>
+
+        <TabsContent value="alerts">
+          <CrowdAlerts />
+        </TabsContent>
+      </Tabs>
 
       {/* Emergency Broadcast Dialog */}
       <Dialog open={showBroadcastDialog} onOpenChange={setShowBroadcastDialog}>

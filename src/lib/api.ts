@@ -363,4 +363,85 @@ export const api = {
       return {};
     }
   },
+
+  // Admin Heatmap APIs
+  async getAdminHeatmapData() {
+    try {
+      const response = await fetch('/api/admin/heatmap/live', {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Failed to fetch admin heatmap data');
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching admin heatmap data:', error);
+      throw error;
+    }
+  },
+
+  async getDensityZones() {
+    try {
+      const response = await fetch('/api/admin/heatmap/density-zones', {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Failed to fetch density zones');
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching density zones:', error);
+      throw error;
+    }
+  },
+
+  // Admin Forecast APIs
+  async getCurrentForecast() {
+    try {
+      const response = await fetch('/api/admin/forecast/current', {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Failed to fetch current forecast');
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching current forecast:', error);
+      throw error;
+    }
+  },
+
+  async getWeeklyForecast() {
+    try {
+      const response = await fetch('/api/admin/forecast/weekly', {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Failed to fetch weekly forecast');
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching weekly forecast:', error);
+      throw error;
+    }
+  },
+
+  async getCrowdTrends() {
+    try {
+      const response = await fetch('/api/admin/forecast/trends', {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Failed to fetch crowd trends');
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching crowd trends:', error);
+      throw error;
+    }
+  },
+
+  // Admin Alerts APIs
+  async getCrowdAlerts() {
+    try {
+      const response = await fetch('/api/admin/alerts/crowd', {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Failed to fetch crowd alerts');
+      return response.json();
+    } catch (error) {
+      console.error('Error fetching crowd alerts:', error);
+      throw error;
+    }
+  },
 };
